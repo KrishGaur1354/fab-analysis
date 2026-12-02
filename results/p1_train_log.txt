@@ -1,0 +1,25 @@
+epoch 1: val acc 0.7869 macro-F1 0.6104 (127s)
+epoch 2: val acc 0.6996 macro-F1 0.5214 (124s)
+epoch 3: val acc 0.8784 macro-F1 0.7554 (123s)
+epoch 4: val acc 0.8689 macro-F1 0.7876 (123s)
+epoch 5: val acc 0.9128 macro-F1 0.8405 (124s)
+epoch 6: val acc 0.7747 macro-F1 0.7094 (125s)
+epoch 7: val acc 0.8960 macro-F1 0.8386 (123s)
+epoch 8: val acc 0.8847 macro-F1 0.8049 (123s)
+epoch 9: val acc 0.9128 macro-F1 0.8744 (122s)
+epoch 10: val acc 0.8989 macro-F1 0.8464 (123s)
+epoch 11: val acc 0.9354 macro-F1 0.8814 (123s)
+epoch 12: val acc 0.9487 macro-F1 0.8950 (124s)
+epoch 13: val acc 0.9477 macro-F1 0.9035 (122s)
+epoch 14: val acc 0.9511 macro-F1 0.9042 (123s)
+epoch 15: val acc 0.9503 macro-F1 0.9007 (123s)
+TEST acc 0.9492 macro-F1 0.9049
+  recall none       0.974
+  recall Center     0.967
+  recall Donut      0.917
+  recall Edge-Loc   0.901
+  recall Edge-Ring  0.977
+  recall Loc        0.816
+  recall Near-full  0.957
+  recall Random     0.923
+  recall Scratch    0.894

@@ -1,0 +1,165 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,graphicx,booktabs,float,url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}{figures/}}
+
+\title{Fab Analytics: Wafer Defect Classification, Yield Prediction\\and Tool-Health Monitoring}
+\author{Krish Gaur}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report covers three small manufacturing-analytics projects. A convolutional network classifies
+wafer-map defect patterns with 94.9\,\% test accuracy and 0.905 macro-F1, and runs on a Jetson Orin Nano at
+0.183\,ms and 2.07\,mJ per wafer. Yield prediction on the SECOM data stays close to chance on later
+production lots. Control charts on the Jetson power rail raise too many false alarms on fault-free data
+to support any detection-delay claim.
+\end{abstract}
+
+\section{Wafer-map defect classification}
+
+\subsection{Data and method}
+WM-811K \cite{wu2015} contains 172{,}950 labelled wafer maps in nine classes. Maps were resized to
+$64\times64$ and one-hot encoded into three channels (off-wafer, passing die, failing die). The dominant
+\emph{none} class was subsampled to 20{,}000, and the data were split 70/15/15 by class into 31{,}861
+training, 6{,}827 validation and 6{,}831 test wafers. The network has 584{,}041 parameters and was trained
+for 15 epochs with AdamW, a one-cycle schedule, class-weighted cross-entropy, label smoothing, and random
+rotations and flips. The checkpoint with the best validation macro-F1 was tested.
+
+\subsection{Results}
+Test accuracy was 0.9492 and macro-F1 0.9049; the exported ONNX model gave the same accuracy. \emph{Loc}
+was the weakest class (recall 0.816). \emph{Near-full} has only 23 test wafers, so its recall is uncertain.
+Because \emph{none} was subsampled, these figures do not reflect the natural class mix of WM-811K.
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.85\linewidth]{p1_training.png}
+\caption{Validation accuracy and macro-F1 by epoch.}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.8\linewidth]{p1_recall.png}
+\caption{Test recall by class.}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.75\linewidth]{p1_confusion.png}
+\caption{Test confusion matrix, normalised by true class.}
+\end{figure}
+
+\subsection{Deployment on Jetson Orin Nano}
+The model was built as an FP16 TensorRT engine and measured with \texttt{trtexec} at batch size 1 for 30\,s
+on an otherwise idle board. Energy was integrated from the board's VDD\_IN rail in a separate run, and
+includes idle power and engine load time. The accuracy of the FP16 engine itself was not measured.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lr}
+\toprule
+Quantity & Value\\
+\midrule
+Mean latency & 0.183\,ms\\
+99th percentile latency & 0.188\,ms\\
+Throughput & 5{,}831.52 wafers/s\\
+Wafers in the energy run & 178{,}459\\
+VDD\_IN energy / mean power & 369.79\,J / 12.09\,W\\
+Energy per wafer & 2.07\,mJ\\
+\bottomrule
+\end{tabular}
+\caption{FP16 TensorRT measurements.}
+\end{table}
+
+\section{Yield prediction and SPC on SECOM}
+
+\subsection{Method}
+SECOM \cite{secom} has 1{,}567 lots with 591 sensor signals and a 6.64\,\% fail rate. The first 70\,\% of lots
+in time order were used for training (1{,}096) and the rest for testing (471, of which 26 failed). Cleaning
+kept 325 sensors, and the 40 with the highest mutual information on the training lots were used.
+
+\subsection{Results}
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Model & ROC-AUC & PR-AUC & Fail recall at 10\,\% FAR\\
+\midrule
+Logistic regression & 0.482 & 0.055 & 3.8\,\%\\
+Random forest & 0.542 & 0.062 & 7.7\,\%\\
+Gradient boosting & 0.536 & 0.061 & 7.7\,\%\\
+\bottomrule
+\end{tabular}
+\caption{Performance on the later lots.}
+\end{table}
+
+None of the models is useful for predicting failures in later lots. Western Electric rules on the top ten
+sensors flagged all 26 failing lots, but also 442 of the 445 passing lots, so they do not separate the two.
+Process drift between the training and test periods is a possible cause that was not tested.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{p2_models.png}
+\caption{Models compared with chance.}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{p2_spc_rates.png}
+\caption{Share of failing and passing test lots flagged by each sensor chart.}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{p2_spc_s040.png}
+\caption{Individuals chart for sensor s040.}
+\end{figure}
+
+\section{Tool-health monitoring on the Jetson power rail}
+
+\subsection{Method}
+The VDD\_IN power rail was sampled every 10\,ms during continuous inference and averaged into 1\,s
+subgroups. Shewhart charts with Western Electric rules, EWMA and CUSUM charts were applied. One fault was
+run: a second inference process started 90.02\,s into a 180\,s run.
+
+\subsection{Results}
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Original method: limits from healthy run 1 & Shewhart+WE & EWMA & CUSUM\\
+\midrule
+False alarms in healthy run 2 (of 172) & 172 & 171 & 172\\
+Alarms before the load fault (of 80) & 80 & 79 & 79\\
+\midrule
+\multicolumn{4}{l}{\emph{Limits refitted on the first 80\,s of each run (moving range / standard deviation)}}\\
+False-alarm rate, healthy run 1 (\%) & 99 / 98 & 99 / 97 & 99 / 97\\
+False-alarm rate, healthy run 2 (\%) & 93 / 62 & 75 / 2 & 94 / 2\\
+Alarms before the load fault (of 80) & 80 / 59 & 76 / 7 & 79 / 20\\
+\bottomrule
+\end{tabular}
+\caption{False alarms. No detection delay is valid.}
+\end{table}
+
+The rail is very steady from one second to the next but drifts by tens of milliwatts, and its level differs
+between launches. Limits based on short-term noise are therefore too tight. The load step, from about
+12.14 to 11.95\,W, is visible by eye but cannot be credited to charts that were already alarming. The
+governor-drift and fan-off faults were not run. An earlier set of runs was discarded because another
+benchmark was using the board.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{p3_load_fault.png}
+\caption{Step-load run; the vertical line marks the injection.}
+\end{figure}
+
+\subsection{Possible next steps}
+Model the slow drift before charting the residuals, or set a minimum sigma from several independent healthy
+launches, and validate the false-alarm rate on new healthy runs before injecting faults.
+
+\begin{thebibliography}{9}
+\bibitem{wu2015} M.-J. Wu, J.-S. R. Jang and J.-L. Chen, ``Wafer map failure pattern recognition and
+similarity ranking for large-scale data sets,'' \emph{IEEE Transactions on Semiconductor Manufacturing},
+2015. Data: \url{https://www.kaggle.com/datasets/qingyi/wm811k-wafer-map}.
+\bibitem{secom} M. McCann and A. Johnston, SECOM, UCI Machine Learning Repository.
+\url{https://archive.ics.uci.edu/dataset/179/secom}.
+\end{thebibliography}
+\end{document}

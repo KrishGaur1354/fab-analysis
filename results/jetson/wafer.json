@@ -1,0 +1,12 @@
+{
+  "duration_s": 30.5801,
+  "samples": 3059,
+  "late_samples": 0,
+  "interval_ms": 10.00,
+  "exit_status": 0,
+  "rails": {
+    "VDD_IN": {"energy_j": 369.7893, "avg_mw": 12092.5},
+    "VDD_CPU_GPU_CV": {"energy_j": 174.5647, "avg_mw": 5708.5},
+    "VDD_SOC": {"energy_j": 82.1755, "avg_mw": 2687.2}
+  }
+}

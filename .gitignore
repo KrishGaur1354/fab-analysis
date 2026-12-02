@@ -1,0 +1,15 @@
+data/
+*.pkl
+*.npz
+*.npy
+*.engine
+*.onnx
+*.pt
+*.csv
+runs/
+results/*.png
+.venv/
+__pycache__/
+.env
+kaggle.json
+.kaggle/

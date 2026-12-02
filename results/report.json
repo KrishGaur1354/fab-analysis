@@ -1,0 +1,88 @@
+{
+  "n_lots": 1567,
+  "fail_rate": 0.06636885768985322,
+  "n_train": 1096,
+  "n_test": 471,
+  "test_fails": 26,
+  "sensors_after_cleaning": 325,
+  "topk": 40,
+  "models": {
+    "logreg": {
+      "roc_auc": 0.482,
+      "pr_auc": 0.055,
+      "fail_recall_at_10pct_far": 0.038,
+      "balanced_acc_at_0.5": 0.496
+    },
+    "random_forest": {
+      "roc_auc": 0.542,
+      "pr_auc": 0.062,
+      "fail_recall_at_10pct_far": 0.077,
+      "balanced_acc_at_0.5": 0.5
+    },
+    "grad_boost": {
+      "roc_auc": 0.536,
+      "pr_auc": 0.061,
+      "fail_recall_at_10pct_far": 0.077,
+      "balanced_acc_at_0.5": 0.504
+    }
+  },
+  "spc": {
+    "sensors": {
+      "s041": {
+        "flagged_lots": 162,
+        "flagged_fail_lots": 11
+      },
+      "s040": {
+        "flagged_lots": 242,
+        "flagged_fail_lots": 17
+      },
+      "s541": {
+        "flagged_lots": 148,
+        "flagged_fail_lots": 4
+      },
+      "s130": {
+        "flagged_lots": 304,
+        "flagged_fail_lots": 13
+      },
+      "s153": {
+        "flagged_lots": 43,
+        "flagged_fail_lots": 3
+      },
+      "s128": {
+        "flagged_lots": 231,
+        "flagged_fail_lots": 12
+      },
+      "s033": {
+        "flagged_lots": 54,
+        "flagged_fail_lots": 4
+      },
+      "s570": {
+        "flagged_lots": 34,
+        "flagged_fail_lots": 1
+      },
+      "s521": {
+        "flagged_lots": 413,
+        "flagged_fail_lots": 25
+      },
+      "s571": {
+        "flagged_lots": 197,
+        "flagged_fail_lots": 16
+      }
+    },
+    "lots_flagged_any": 468,
+    "fail_lots_flagged_any": 26,
+    "pass_lots_flagged_any": 442
+  },
+  "top_sensors": [
+    "s041",
+    "s040",
+    "s541",
+    "s130",
+    "s153",
+    "s128",
+    "s033",
+    "s570",
+    "s521",
+    "s571"
+  ]
+}
